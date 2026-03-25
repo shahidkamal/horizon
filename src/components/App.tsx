@@ -9,16 +9,21 @@ import {
   writeEntry,
   deleteEntry,
 } from '../lib/storage';
+import { HorizonView } from './HorizonView';
 import { ListView } from './ListView';
 import { DateForm } from './DateForm';
 import { FolderPicker } from './FolderPicker';
+import { Settings } from './Settings';
+import { BottomNav } from './BottomNav';
+import type { Tab } from './BottomNav';
 
-type View = 'list' | 'form';
+type View = 'tab' | 'form';
 
 export function App() {
   const [dir, setDir] = useState<FileSystemDirectoryHandle | null>(null);
   const [entries, setEntries] = useState<DateEntryWithMeta[]>([]);
-  const [view, setView] = useState<View>('list');
+  const [tab, setTab] = useState<Tab>('horizon');
+  const [view, setView] = useState<View>('tab');
   const [editing, setEditing] = useState<DateEntry | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -28,7 +33,6 @@ export function App() {
     setEntries(sortDates(enriched));
   }, []);
 
-  // Try to restore saved folder handle on mount
   useEffect(() => {
     (async () => {
       try {
@@ -38,7 +42,7 @@ export function App() {
           await refresh(saved);
         }
       } catch {
-        // Permission denied or handle expired — user will pick again
+        // Permission denied or handle expired
       } finally {
         setLoading(false);
       }
@@ -59,7 +63,7 @@ export function App() {
     if (!dir) return;
     await writeEntry(dir, entry, originalFileName);
     await refresh(dir);
-    setView('list');
+    setView('tab');
     setEditing(null);
   };
 
@@ -67,7 +71,7 @@ export function App() {
     if (!dir) return;
     await deleteEntry(dir, fileName);
     await refresh(dir);
-    setView('list');
+    setView('tab');
     setEditing(null);
   };
 
@@ -82,7 +86,7 @@ export function App() {
   };
 
   const handleCancel = () => {
-    setView('list');
+    setView('tab');
     setEditing(null);
   };
 
@@ -94,29 +98,41 @@ export function App() {
     return <FolderPicker onPick={handlePickFolder} />;
   }
 
+  if (view === 'form') {
+    return (
+      <DateForm
+        entry={editing}
+        onSave={handleSave}
+        onDelete={editing ? () => handleDelete(editing.fileName) : undefined}
+        onCancel={handleCancel}
+      />
+    );
+  }
+
   return (
     <div>
-      {view === 'list' ? (
-        <>
-          <header class="app-header">
-            <h1 class="app-title">Dates</h1>
-            <button class="btn-secondary btn-sm" onClick={handlePickFolder}>
-              Change folder
-            </button>
-          </header>
-          <ListView entries={entries} onEdit={handleEdit} />
-          <button class="fab" onClick={handleAdd} aria-label="Add new date">
-            +
-          </button>
-        </>
-      ) : (
-        <DateForm
-          entry={editing}
-          onSave={handleSave}
-          onDelete={editing ? () => handleDelete(editing.fileName) : undefined}
-          onCancel={handleCancel}
-        />
+      <header class="app-header">
+        <h1 class="app-title">Horizon</h1>
+        <button class="btn-primary btn-sm" onClick={handleAdd} aria-label="Add new date">
+          + New
+        </button>
+      </header>
+
+      {tab === 'horizon' && (
+        <HorizonView entries={entries} onEdit={handleEdit} />
       )}
+
+      {tab === 'list' && (
+        <div class="list-container">
+          <ListView entries={entries} onEdit={handleEdit} />
+        </div>
+      )}
+
+      {tab === 'settings' && (
+        <Settings onPickFolder={handlePickFolder} />
+      )}
+
+      <BottomNav active={tab} onNavigate={setTab} />
     </div>
   );
 }

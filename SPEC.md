@@ -1,4 +1,4 @@
-# Dates — PWA Spec
+# Horizon — PWA Spec
 
 ## Overview
 A local-first PWA for managing meaningful dates — birthdays, anniversaries, 
@@ -46,25 +46,60 @@ go directly to disk.
 ## Application Structure
 
 ### Views
-1. **List view** (default) — all upcoming dates, sorted by proximity.
-   Calm, typographically-led. Each row shows:
-   - Title
+1. **Horizon view** (default) — a perspective timeline looking into the future.
+
+   The viewport is a 3D plane receding toward a vanishing point:
+   - **Today** sits at the **bottom third** of the screen, full-size.
+   - **The future stretches upward**, entries shrinking with temporal distance
+     as if receding toward a horizon.
+   - **Vanishing point** is conceptually set at 2 months from today.
+     Nothing beyond 1 month ahead is shown, but the perspective math uses
+     the 2-month point so entries at ~1 month are small yet still legible.
+   - Font size, opacity, and vertical position all follow the same
+     perspective projection: `scale = focal / (focal + normalised_depth)`.
+
+   **Grid lines:**
+   - Faint horizontal lines in the accent colour (orange) mark calendar
+     month boundaries and weekly intervals, positioned using the same
+     perspective math.
+   - Month boundaries get a small right-aligned label (e.g. "Apr", "May")
+     just above the line. These are calendar months, not relative — so the
+     user can gauge roughly where in the month a nearby date falls.
+   - Unlabelled weekly lines provide additional orientation.
+
+   **Collision avoidance:**
+   - When multiple entries occupy similar temporal positions such that
+     they would overlap vertically in the perspective projection, they
+     are laid out side-by-side horizontally with spacing between them.
+
+   **Entry display:**
+   - Title (scaled by perspective)
    - Natural language countdown: "in 3 days", "in 6 weeks", "in 4 months"
    - Avoid exact numbers where possible. Examples include:
       1. If a date is 16 days away, say "just over two weeks"
-      2. If a date is in just under a month, instead of giving the weeks, or days, just say "just under a month away"
-   - Type indicator (subtle)
+      2. If a date is in just under a month, instead of giving the weeks,
+         or days, just say "just under a month away"
+   - Type indicator (subtle, scaled with entry)
    - Visual emphasis if within notify window (not urgent — just present)
    - For recurring dates: next occurrence shown, not original date
-   - Past non-recurring dates shown at the bottom, de-emphasised
-   - The size of the font used to display upcoming dates is proportional to the proximity of the date and its importance
+   - Brightness of text reflects importance (low = muted, high = vivid)
+   - Past non-recurring dates are not shown on the horizon view
 
-2. **Add / Edit form** — triggered by FAB or row tap.
+2. **Dates list view** — a traditional list of all dates, accessible via
+   the "Dates" tab. Same as the original list view with proximity-scaled
+   font sizes and importance-based brightness. Shows all dates including
+   past non-recurring ones (de-emphasised at the bottom).
+
+3. **Add / Edit form** — triggered by header button or entry tap.
    Fields map 1:1 to frontmatter schema.
    On save: serialises to valid Markdown and writes to disk.
    On edit: parses existing file, populates form, overwrites on save.
 
-3. **No separate detail view in MVP** — notes visible inline or on expand.
+4. **No separate detail view in MVP** — notes visible inline or on expand.
+
+### Navigation
+Bottom tab bar with three tabs: **Horizon** (default), **Dates**, **Settings**.
+The header bar shows the app title and a "+ New" button on all tab views.
 
 ### Parser
 - Use `gray-matter` for frontmatter parsing

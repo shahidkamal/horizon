@@ -98,7 +98,7 @@ function DateRow({ entry, onEdit, past }: DateRowProps) {
       <div class="date-row-main">
         <span class="date-row-title">{entry.title}</span>
         <span class="date-row-countdown">
-          {formatCountdown(entry.daysUntil)}
+          {formatCountdown(entry.daysUntil, entry.nextDate)}
           {ageLabel}
         </span>
       </div>

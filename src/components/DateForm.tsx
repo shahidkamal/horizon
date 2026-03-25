@@ -3,7 +3,7 @@ import type { DateEntry, DateType, Recurrence, Importance } from '../lib/types';
 
 interface DateFormProps {
   entry: DateEntry | null;
-  onSave: (entry: DateEntry, originalFileName?: string) => void;
+  onSave: (entry: DateEntry, originalFileName?: string) => Promise<void>;
   onDelete?: () => void;
   onCancel: () => void;
 }
@@ -29,14 +29,18 @@ export function DateForm({ entry, onSave, onDelete, onCancel }: DateFormProps) {
   const set = <K extends keyof DateEntry>(key: K, value: DateEntry[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
 
-  const handleSubmit = (e: Event) => {
+  const handleSubmit = async (e: Event) => {
     e.preventDefault();
     const tags = tagInput
       .split(',')
       .map((t) => t.trim())
       .filter(Boolean);
     const toSave = { ...form, tags };
-    onSave(toSave, isEdit ? entry!.fileName : undefined);
+    try {
+      await onSave(toSave, isEdit ? entry!.fileName : undefined);
+    } catch (err) {
+      console.error('Save failed:', err);
+    }
   };
 
   return (

@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [preact()],
   resolve: {
     alias: {
-      'node:buffer': 'buffer',
+      buffer: 'buffer',
     },
   },
 });

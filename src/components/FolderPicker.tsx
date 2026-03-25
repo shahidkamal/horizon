@@ -5,7 +5,7 @@ interface FolderPickerProps {
 export function FolderPicker({ onPick }: FolderPickerProps) {
   return (
     <div class="folder-picker">
-      <h1 class="folder-picker-title">Dates</h1>
+      <h1 class="folder-picker-title">Horizon</h1>
       <p class="folder-picker-desc">
         A calm place for the dates that matter.
         <br />

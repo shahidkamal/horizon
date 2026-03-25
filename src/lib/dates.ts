@@ -20,7 +20,7 @@ export function enrichDate(entry: DateEntry, now: Date = new Date()): DateEntryW
       nextDate = new Date(today.getFullYear() + 1, month - 1, day);
     }
 
-    if (entry.type === 'birthday' && year > 0) {
+    if (entry.type === 'birthday' && originalDate < today) {
       turnsAge = nextDate.getFullYear() - year;
     }
   } else {
@@ -59,7 +59,7 @@ export function sortDates(dates: DateEntryWithMeta[]): DateEntryWithMeta[] {
  * Natural language countdown.
  * Avoids exact numbers where possible; uses soft phrasing.
  */
-export function formatCountdown(days: number): string {
+export function formatCountdown(days: number, nextDate?: Date): string {
   if (days < 0) {
     const absDays = Math.abs(days);
     if (absDays === 1) return 'yesterday';
@@ -76,6 +76,22 @@ export function formatCountdown(days: number): string {
 
   if (days === 0) return 'today';
   if (days === 1) return 'tomorrow';
+
+  // Use day names for this week and next week
+  if (nextDate && days >= 2 && days <= 13) {
+    const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const dayName = dayNames[nextDate.getDay()];
+    const todayDow = new Date().getDay();
+    const daysUntilSunday = todayDow === 0 ? 0 : 7 - todayDow;
+
+    if (days <= daysUntilSunday) {
+      return `this ${dayName}`;
+    }
+    if (days <= daysUntilSunday + 7) {
+      return `next ${dayName}`;
+    }
+  }
+
   if (days === 2) return 'in a couple of days';
   if (days <= 5) return 'in a few days';
   if (days <= 9) return 'in about a week';
